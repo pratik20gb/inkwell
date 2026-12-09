@@ -1,0 +1,87 @@
+:root {
+    --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --container-max: 740px;
+    --prose-max: 65ch;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 140ms;
+    --duration-base: 220ms;
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+    --bg-canvas: #FAF8F5;
+    --bg-header: rgba(250, 248, 245, 0.86);
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F2EFE9;
+    --bg-hover: #EAE4DA;
+    --bg-code: #F4F1EB;
+
+    --ink-primary: #171614;
+    --ink-secondary: #5C5852;
+    --ink-muted: #8A847C;
+    --ink-on-accent: #FAF8F5;
+
+    --border-hairline: #E6E0D6;
+    --border-strong: #CCC4B7;
+
+    --accent: #B8432F;
+    --accent-hover: #9C3523;
+    --accent-soft: rgba(184, 67, 47, 0.1);
+
+    --danger: #B91C1C;
+    --danger-hover: #991B1B;
+    --danger-soft: rgba(185, 28, 28, 0.09);
+
+    --success: #166534;
+    --success-soft: rgba(22, 101, 52, 0.1);
+
+    --warning: #B45309;
+
+    --shadow-xs: 0 1px 2px rgba(23, 22, 20, 0.04);
+    --shadow-md: 0 10px 28px -8px rgba(23, 22, 20, 0.09), 0 2px 6px -1px rgba(23, 22, 20, 0.04);
+    --shadow-lg: 0 24px 56px -12px rgba(23, 22, 20, 0.16), 0 4px 12px -2px rgba(23, 22, 20, 0.06);
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-canvas: #121110;
+    --bg-header: rgba(18, 17, 16, 0.86);
+    --bg-surface: #1A1816;
+    --bg-subtle: #23201D;
+    --bg-hover: #2C2824;
+    --bg-code: #1E1B18;
+
+    --ink-primary: #EDE9E2;
+    --ink-secondary: #A9A298;
+    --ink-muted: #756F67;
+    --ink-on-accent: #121110;
+
+    --border-hairline: #2C2824;
+    --border-strong: #443E38;
+
+    --accent: #E0745C;
+    --accent-hover: #EB8872;
+    --accent-soft: rgba(224, 116, 92, 0.14);
+
+    --danger: #F87171;
+    --danger-hover: #FCA5A5;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+
+    --success: #4ADE80;
+    --success-soft: rgba(74, 222, 128, 0.12);
+
+    --warning: #FBBF24;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 28px 64px -12px rgba(0, 0, 0, 0.7);
+}

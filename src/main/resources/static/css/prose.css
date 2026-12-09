@@ -1,0 +1,239 @@
+.prose {
+    max-width: var(--prose-max);
+    font-size: 1.0625rem;
+    line-height: 1.78;
+    color: var(--ink-primary);
+    overflow-wrap: break-word;
+}
+
+.prose > *:first-child {
+    margin-top: 0;
+}
+
+.prose > *:last-child {
+    margin-bottom: 0;
+}
+
+.prose p {
+    margin: 0 0 1.35em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--ink-primary);
+    margin: 2.1em 0 0.7em;
+}
+
+.prose h2 {
+    font-size: 1.65rem;
+}
+
+.prose h3 {
+    font-size: 1.35rem;
+}
+
+.prose h4 {
+    font-size: 1.15rem;
+}
+
+.prose strong {
+    font-weight: 600;
+    color: var(--ink-primary);
+}
+
+.prose em {
+    font-style: italic;
+}
+
+.prose del {
+    color: var(--ink-muted);
+}
+
+.prose a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--duration-fast) ease;
+}
+
+.prose a:hover {
+    color: var(--accent-hover);
+}
+
+.prose blockquote {
+    margin: 1.6em 0;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 2.5px solid var(--accent);
+    color: var(--ink-secondary);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-style: italic;
+}
+
+.prose blockquote p {
+    margin-bottom: 0.6em;
+}
+
+.prose blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.prose ul,
+.prose ol {
+    margin: 0 0 1.4em;
+    padding-left: 1.5rem;
+}
+
+.prose li {
+    margin-bottom: 0.45em;
+}
+
+.prose li::marker {
+    color: var(--ink-muted);
+}
+
+.prose .task-item {
+    list-style: none;
+    margin-left: -1.15rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+}
+
+.prose .task-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    font-size: 10px;
+    line-height: 1;
+    transform: translateY(1px);
+}
+
+.prose .task-box.is-checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink-on-accent);
+}
+
+.prose hr {
+    border: none;
+    border-top: 1px solid var(--border-hairline);
+    margin: 2.25rem auto;
+    width: 48%;
+}
+
+.prose code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    padding: 0.16em 0.42em;
+    border-radius: 5px;
+    background-color: var(--bg-code);
+    border: 1px solid var(--border-hairline);
+}
+
+.prose .code-block {
+    margin: 1.6em 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-code);
+    overflow: hidden;
+}
+
+.prose .code-block__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.9rem;
+    border-bottom: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+}
+
+.prose .code-block__copy {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+}
+
+.prose .code-block__copy:hover {
+    background-color: var(--bg-hover);
+    color: var(--ink-primary);
+}
+
+.prose pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.prose pre code {
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: inherit;
+}
+
+.prose .table-wrap {
+    margin: 1.6em 0;
+    overflow-x: auto;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+}
+
+.prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.925rem;
+}
+
+.prose th,
+.prose td {
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.prose th {
+    font-weight: 600;
+    background-color: var(--bg-subtle);
+    font-size: 0.85rem;
+}
+
+.prose tr:last-child td {
+    border-bottom: none;
+}
+
+.prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5em auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+}
+
+.prose__empty {
+    color: var(--ink-muted);
+    font-style: italic;
+}
