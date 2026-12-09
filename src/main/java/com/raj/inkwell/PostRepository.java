@@ -38,9 +38,10 @@ public class PostRepository {
                 .single();
     }
     public Post update(Long id, String title, String content) {
-        return jdbc.sql("UPDATE posts SET title =?,content=?,updated_at =now()" + "WHERE id=? RETURNING id,title,content")
+        return jdbc.sql("UPDATE posts SET title =?,content=?,updated_at =now()" + " WHERE id=? RETURNING id,title,content")
                 .param(title)
                 .param(content)
+                .param(id)
                 .query(MAPPER)
                 .optional()
                 .orElse(null);
