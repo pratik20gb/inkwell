@@ -1,10 +1,24 @@
 package com.raj.inkwell;
 
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name="posts")
 public class Post {
+
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Long id;
+
     private String title;
     private String content;
 
+    protected Post() {}
 
     public Post(Long id, String title, String content) {
         this.id = id;
