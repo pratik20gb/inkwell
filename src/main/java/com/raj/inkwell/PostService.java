@@ -19,22 +19,11 @@ public Post getPostById(Long id) {
 public Post createPost(PostRequest request) {
     return postRepository.create(request.title(), request.content());
 }
-public Post updatePost(Long id,PostRequest request) {
-    Post post = postRepository.findById(id);
-    if(post==null) {
-        return null;
+    public Post updatePost(Long id, PostRequest request) {
+        return postRepository.update(id, request.title(), request.content());
     }
-    post.setTitle(request.title());
-    post.setContent(request.content());
-    return post;
-}
 
-public boolean deletePost(Long id) {
-    Post post = postRepository.findById(id);
-    if(post==null) {
-        return false;
+    public boolean deletePost(Long id) {
+        return postRepository.delete(id);
     }
-    postRepository.delete(post);
-    return true;
-}
 }
