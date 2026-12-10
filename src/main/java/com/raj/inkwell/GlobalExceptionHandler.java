@@ -8,7 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
+import org.springframework.http.HttpStatus;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,6 +32,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException ex) {
         ErrorResponse body = new ErrorResponse(400, "Request body is missing or not valid JSON", Map.of());
         return ResponseEntity.badRequest().body(body);
+    }
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    public ResponseEntity<ErrorResponse> handleEmailTaken(EmailAlreadyUsedException ex) {
+        ErrorResponse body = new ErrorResponse(409, "Email is already registered", Map.of());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 }
 
