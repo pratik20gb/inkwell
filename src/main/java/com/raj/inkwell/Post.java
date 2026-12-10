@@ -1,11 +1,9 @@
 package com.raj.inkwell;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
+import java.time.Instant;
 
 @Entity
 @Table(name="posts")
@@ -17,6 +15,12 @@ public class Post {
 
     private String title;
     private String content;
+
+    @Column(name="created_at",insertable = false,updatable = false)
+    private Instant createdAt;
+
+    @Column(name="updated_at",insertable = false)
+    private Instant updatedAt;
 
     protected Post() {}
 
@@ -43,6 +47,11 @@ public class Post {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    @PreUpdate
+    void touch(){
+        this.updatedAt = Instant.now();
     }
 
 }
