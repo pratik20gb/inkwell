@@ -1,13 +1,19 @@
-package com.raj.inkwell;
+package com.raj.inkwell.controller;
 
 
+import com.raj.inkwell.*;
+import com.raj.inkwell.auth.AuthUser;
+import com.raj.inkwell.request.LoginRequest;
+import com.raj.inkwell.request.RegisterRequest;
+import com.raj.inkwell.response.LoginResponse;
+import com.raj.inkwell.response.UserResponse;
+import com.raj.inkwell.services.JwtService;
+import com.raj.inkwell.services.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -29,5 +35,9 @@ public class AuthController {
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
         User user = service.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(UserResponse.from(user));
+    }
+    @GetMapping("/me")
+    public AuthUser me(@AuthenticationPrincipal AuthUser user) {
+        return user;
     }
 }

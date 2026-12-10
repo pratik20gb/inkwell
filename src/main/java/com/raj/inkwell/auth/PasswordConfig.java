@@ -1,4 +1,4 @@
-package com.raj.inkwell;
+package com.raj.inkwell.auth;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

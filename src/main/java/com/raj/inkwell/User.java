@@ -1,5 +1,6 @@
 package com.raj.inkwell;
 
+import com.raj.inkwell.auth.Role;
 import jakarta.persistence.*;
 
 import java.time.Instant;

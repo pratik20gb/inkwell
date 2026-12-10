@@ -1,4 +1,4 @@
-package com.raj.inkwell;
+package com.raj.inkwell.auth;
 
 public enum Role {
     AUTHOR,

@@ -1,5 +1,6 @@
-package com.raj.inkwell;
+package com.raj.inkwell.exceptions;
 
+import com.raj.inkwell.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -8,8 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.http.HttpStatus;
-import java.util.HashMap;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 

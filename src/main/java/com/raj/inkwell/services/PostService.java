@@ -1,7 +1,10 @@
-package com.raj.inkwell;
+package com.raj.inkwell.services;
 
 import java.util.List;
 
+import com.raj.inkwell.Post;
+import com.raj.inkwell.repositories.PostRepository;
+import com.raj.inkwell.request.PostRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

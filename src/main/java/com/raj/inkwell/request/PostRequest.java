@@ -1,4 +1,4 @@
-package com.raj.inkwell;
+package com.raj.inkwell.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

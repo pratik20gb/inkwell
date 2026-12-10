@@ -1,4 +1,4 @@
-package com.raj.inkwell;
+package com.raj.inkwell.services;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -7,10 +7,14 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import com.raj.inkwell.auth.AuthUser;
+import com.raj.inkwell.User;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import io.jsonwebtoken.JwtException;
 
 @Service
 public class JwtService {
@@ -41,5 +45,20 @@ public class JwtService {
                 .expiration(Date.from(now.plus(expiryMinutes, ChronoUnit.MINUTES)))
                 .signWith(key)
                 .compact();
+    }
+    public AuthUser parseToken(String token) {
+        try {
+            var claims = Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+
+            Long id = Long.valueOf(claims.getSubject());
+            String role = claims.get("role", String.class);
+            return new AuthUser(id, role);
+        } catch (JwtException | IllegalArgumentException e) {
+            return null;
+        }
     }
 }

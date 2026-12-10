@@ -1,5 +1,11 @@
-package com.raj.inkwell;
+package com.raj.inkwell.services;
 
+import com.raj.inkwell.*;
+import com.raj.inkwell.exceptions.EmailAlreadyUsedException;
+import com.raj.inkwell.exceptions.InvalidCredentialsException;
+import com.raj.inkwell.repositories.UserRepository;
+import com.raj.inkwell.request.LoginRequest;
+import com.raj.inkwell.request.RegisterRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

@@ -1,6 +1,9 @@
-package com.raj.inkwell;
+package com.raj.inkwell.controller;
 
 
+import com.raj.inkwell.Post;
+import com.raj.inkwell.request.PostRequest;
+import com.raj.inkwell.services.PostService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

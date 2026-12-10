@@ -1,4 +1,4 @@
-package com.raj.inkwell;
+package com.raj.inkwell.response;
 
 import java.util.Map;
 

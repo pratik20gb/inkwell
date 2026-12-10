@@ -1,4 +1,4 @@
-package com.raj.inkwell;
+package com.raj.inkwell.response;
 
 public record LoginResponse(String token, UserResponse user) {
 }

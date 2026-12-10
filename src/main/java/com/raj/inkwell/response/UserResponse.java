@@ -1,4 +1,7 @@
-package com.raj.inkwell;
+package com.raj.inkwell.response;
+
+import com.raj.inkwell.auth.Role;
+import com.raj.inkwell.User;
 
 public record UserResponse(Long id, String email, String displayName, Role role) {
 

@@ -1,5 +1,6 @@
-package com.raj.inkwell;
+package com.raj.inkwell.repositories;
 
+import com.raj.inkwell.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
