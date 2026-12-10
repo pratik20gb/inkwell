@@ -14,8 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private final UserService service;
 
-    public AuthController(UserService service) {
+    private final JwtService jwtService;
+
+    public AuthController(UserService service, JwtService jwtService) {
         this.service = service;
+        this.jwtService = jwtService;
+    }
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        User user = service.login(request);
+        return new LoginResponse(jwtService.createToken(user), UserResponse.from(user));
     }
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {

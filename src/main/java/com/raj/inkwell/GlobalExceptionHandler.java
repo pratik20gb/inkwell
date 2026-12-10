@@ -38,5 +38,10 @@ public class GlobalExceptionHandler {
         ErrorResponse body = new ErrorResponse(409, "Email is already registered", Map.of());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadLogin(InvalidCredentialsException ex) {
+        ErrorResponse body = new ErrorResponse(401, "Invalid email or password", Map.of());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
 }
 

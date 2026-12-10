@@ -8,10 +8,11 @@ public class UserService {
 
     private final UserRepository repository;
     private final PasswordEncoder encoder;
-
+    private final String dummyHash;
     public UserService(UserRepository repository, PasswordEncoder encoder) {
         this.repository = repository;
         this.encoder = encoder;
+        this.dummyHash =encoder.encode("not-a-real=password");
     }
 
     public User register(RegisterRequest request) {
@@ -24,5 +25,17 @@ public class UserService {
         User user = new User(email, request.displayName().trim(),
                 encoder.encode(request.password()));
         return repository.save(user);
+    }
+    public User login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase();
+        User user = repository.findByEmail(email).orElse(null);
+
+        String hash = (user == null) ? dummyHash : user.getPasswordHash();
+        boolean passwordOk = encoder.matches(request.password(), hash);
+
+        if (user == null || !passwordOk) {
+            throw new InvalidCredentialsException();
+        }
+        return user;
     }
 }
