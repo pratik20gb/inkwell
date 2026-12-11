@@ -1,7 +1,8 @@
-package com.raj.inkwell;
+package com.raj.inkwell.services;
 
 import java.util.List;
 
+import com.raj.inkwell.Post;
 import com.raj.inkwell.auth.AuthUser;
 import com.raj.inkwell.exceptions.NotPostOwnerException;
 import com.raj.inkwell.repositories.PostRepository;

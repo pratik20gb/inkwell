@@ -4,7 +4,8 @@ package com.raj.inkwell;
 import jakarta.persistence.*;
 
 import java.time.Instant;
-
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 @Entity
 @Table(name="posts")
 public class Post {
@@ -24,6 +25,9 @@ public class Post {
 
     @Column(name="author_id",updatable =false)
     private Long authorId;
+
+    @Enumerated(EnumType.STRING)
+    private PostStatus status = PostStatus.DRAFT;
 
     protected Post() {}
 
@@ -49,6 +53,14 @@ public class Post {
     public Long getAuthorId() {
         return authorId;
     }
+    public PostStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(PostStatus status) {
+        this.status = status;
+    }
+
     public void setTitle(String title) {
         this.title = title;
     }

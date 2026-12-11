@@ -5,6 +5,7 @@ import java.util.List;
 import com.raj.inkwell.Post;
 import com.raj.inkwell.auth.AuthUser;
 import com.raj.inkwell.request.PostRequest;
+import com.raj.inkwell.services.PostService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,9 +16,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/posts")
 public class PostController {
 
-    private final com.raj.inkwell.PostService service;
+    private final PostService service;
 
-    public PostController(com.raj.inkwell.PostService service) {
+    public PostController(PostService service) {
         this.service = service;
     }
 
