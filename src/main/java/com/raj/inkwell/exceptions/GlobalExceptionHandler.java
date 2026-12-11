@@ -43,5 +43,10 @@ public class GlobalExceptionHandler {
         ErrorResponse body = new ErrorResponse(401, "Invalid email or password", Map.of());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }
+    @ExceptionHandler(NotPostOwnerException.class)
+    public ResponseEntity<ErrorResponse> handleNotOwner(NotPostOwnerException ex) {
+        ErrorResponse body = new ErrorResponse(403, "You can only change your own posts", Map.of());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
+    }
 }
 

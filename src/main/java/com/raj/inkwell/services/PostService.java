@@ -1,8 +1,9 @@
-package com.raj.inkwell.services;
+package com.raj.inkwell;
 
 import java.util.List;
 
-import com.raj.inkwell.Post;
+import com.raj.inkwell.auth.AuthUser;
+import com.raj.inkwell.exceptions.NotPostOwnerException;
 import com.raj.inkwell.repositories.PostRepository;
 import com.raj.inkwell.request.PostRequest;
 import org.springframework.data.domain.Sort;
@@ -26,26 +27,33 @@ public class PostService {
         return repository.findById(id).orElse(null);
     }
 
-    public Post createPost(PostRequest request) {
-        return repository.save(new Post(null, request.title(), request.content()));
+    public Post createPost(PostRequest request, AuthUser user) {
+        return repository.save(new Post(null, request.title(), request.content(), user.id()));
     }
 
     @Transactional
-    public Post updatePost(Long id, PostRequest request) {
+    public Post updatePost(Long id, PostRequest request, AuthUser user) {
         Post post = repository.findById(id).orElse(null);
         if (post == null) {
             return null;
+        }
+        if (!post.getAuthorId().equals(user.id())) {
+            throw new NotPostOwnerException();
         }
         post.setTitle(request.title());
         post.setContent(request.content());
         return post;
     }
 
-    public boolean deletePost(Long id) {
-        if (!repository.existsById(id)) {
+    public boolean deletePost(Long id, AuthUser user) {
+        Post post = repository.findById(id).orElse(null);
+        if (post == null) {
             return false;
         }
-        repository.deleteById(id);
+        if (!post.getAuthorId().equals(user.id())) {
+            throw new NotPostOwnerException();
+        }
+        repository.delete(post);
         return true;
     }
 }

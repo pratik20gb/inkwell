@@ -22,12 +22,16 @@ public class Post {
     @Column(name="updated_at",insertable = false)
     private Instant updatedAt;
 
+    @Column(name="author_id",updatable =false)
+    private Long authorId;
+
     protected Post() {}
 
-    public Post(Long id, String title, String content) {
+    public Post(Long id, String title, String content,Long authorId) {
         this.id = id;
         this.title = title;
         this.content = content;
+        this.authorId = authorId;
 
     }
     public Long getId() {
@@ -41,9 +45,14 @@ public class Post {
     public String getContent() {
         return content;
     }
+
+    public Long getAuthorId() {
+        return authorId;
+    }
     public void setTitle(String title) {
         this.title = title;
     }
+
 
     public void setContent(String content) {
         this.content = content;

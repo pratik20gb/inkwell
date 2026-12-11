@@ -1,60 +1,65 @@
 package com.raj.inkwell.controller;
 
+import java.util.List;
 
 import com.raj.inkwell.Post;
+import com.raj.inkwell.auth.AuthUser;
 import com.raj.inkwell.request.PostRequest;
-import com.raj.inkwell.services.PostService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/posts")
-public class PostController{
-private final PostService postService;
-public PostController(PostService postService){
-    this.postService = postService;
-}
+public class PostController {
 
-@GetMapping
-public List<Post> getAllPosts(){
-    return postService.getAllPosts();
-}
+    private final com.raj.inkwell.PostService service;
 
-@GetMapping("/{id}")
-    public ResponseEntity<Post> getPostById(@PathVariable Long id){
-    Post post = postService.getPostById(id);
-    if(post == null){
-        return ResponseEntity.notFound().build();
+    public PostController(com.raj.inkwell.PostService service) {
+        this.service = service;
     }
-    return ResponseEntity.ok(post);
-}
 
-@PostMapping
-public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request){
-    Post post =  postService.createPost(request);
-    return ResponseEntity.status(HttpStatus.CREATED).body(post);
-}
-
-@PutMapping("/{id}")
-    public ResponseEntity<Post> updatePost(@PathVariable Long id, @Valid @RequestBody PostRequest request){
-    Post post = postService.updatePost(id, request);
-    if(post == null){
-        return ResponseEntity.notFound().build();
+    @GetMapping
+    public List<Post> getAllPosts() {
+        return service.getAllPosts();
     }
-    return ResponseEntity.ok(post);
-}
 
-@DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePost(@PathVariable Long id){
-    boolean deleted = postService.deletePost(id);
-    if(!deleted){
-        return ResponseEntity.notFound().build();
+    @GetMapping("/{id}")
+    public ResponseEntity<Post> getPostById(@PathVariable Long id) {
+        Post post = service.getPostById(id);
+        if (post == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(post);
     }
-    return ResponseEntity.noContent().build();
-}
 
+    @PostMapping
+    public ResponseEntity<Post> createPost(@Valid @RequestBody PostRequest request,
+                                           @AuthenticationPrincipal AuthUser user) {
+        Post post = service.createPost(request, user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(post);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Post> updatePost(@PathVariable Long id,
+                                           @Valid @RequestBody PostRequest request,
+                                           @AuthenticationPrincipal AuthUser user) {
+        Post post = service.updatePost(id, request, user);
+        if (post == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(post);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePost(@PathVariable Long id,
+                                           @AuthenticationPrincipal AuthUser user) {
+        boolean deleted = service.deletePost(id, user);
+        if (!deleted) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
+    }
 }
