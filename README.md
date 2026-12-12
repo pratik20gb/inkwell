@@ -30,8 +30,6 @@ Full-stack publishing platform built with **Java 25**, **Spring Boot 4.2**, **Sp
 
 ## Architecture
 
-For a detailed, plain-language walkthrough of every file, layer, and request flow, see **[ARCHITECTURE.md](ARCHITECTURE.md)**.
-
 ```mermaid
 flowchart LR
     Browser["Browser (ES6 Hash SPA)"]
@@ -191,7 +189,6 @@ inkwell/
 ├── docs/
 │   └── screenshots/
 │       └── inkwell-feed.png        # App screenshot
-├── ARCHITECTURE.md                 # Plain-language deep dive into the full stack
 ├── docker-compose.yaml             # PostgreSQL 16 local service
 ├── pom.xml                         # Maven config (Java 25, Spring Boot 4.2)
 └── src/
