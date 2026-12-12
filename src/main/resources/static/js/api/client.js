@@ -69,14 +69,16 @@ async function parseErrorBody(response) {
     };
 }
 
-export async function request(path, { method = "GET", body, headers, signal } = {}) {
+export async function request(path, { method = "GET", body, headers, signal, skipAuthRedirect = false } = {}) {
     const hasBody = body !== undefined;
+    const requestHeaders = buildHeaders(hasBody, headers);
+    const sentAuthHeader = Boolean(requestHeaders.Authorization);
 
     let response;
     try {
         response = await fetch(path, {
             method,
-            headers: buildHeaders(hasBody, headers),
+            headers: requestHeaders,
             body: hasBody ? JSON.stringify(body) : undefined,
             signal
         });
@@ -91,7 +93,7 @@ export async function request(path, { method = "GET", body, headers, signal } = 
         });
     }
 
-    if (response.status === 401 && typeof unauthorizedHandler === "function") {
+    if (response.status === 401 && sentAuthHeader && !skipAuthRedirect && typeof unauthorizedHandler === "function") {
         unauthorizedHandler();
     }
 

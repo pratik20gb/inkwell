@@ -1,4 +1,5 @@
-import { deletePost, getPost } from "../api/posts.js";
+import { deletePost, getPost, publishPost, unpublishPost } from "../api/posts.js";
+import { isOwner, onAuthChange } from "../components/auth.js";
 import { openConfirmModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
 import { navigate } from "../router.js";
@@ -20,6 +21,15 @@ function renderReaderSkeleton(container) {
     );
 }
 
+function buildStatusBadge(status) {
+    if (!status) return null;
+    const isPublished = status === "PUBLISHED";
+    return el("span", {
+        className: `status-badge ${isPublished ? "status-badge--published" : "status-badge--draft"}`,
+        text: isPublished ? "Published" : "Draft"
+    });
+}
+
 export async function renderPostView(mainContainer, [id]) {
     const controller = new AbortController();
     const progressEl = document.getElementById("reading-progress");
@@ -39,12 +49,17 @@ export async function renderPostView(mainContainer, [id]) {
         )
     );
 
+    const actionsSlot = el("div", { className: "article-actions" });
+    navBar.appendChild(actionsSlot);
+
     const contentRegion = el("div");
     renderReaderSkeleton(contentRegion);
 
     wrapper.append(navBar, contentRegion);
     clear(mainContainer);
     mainContainer.appendChild(wrapper);
+
+    let unsubscribeAuth = null;
 
     function updateProgress() {
         if (!progressEl) return;
@@ -59,73 +74,135 @@ export async function renderPostView(mainContainer, [id]) {
         progressEl.style.width = `${(ratio * 100).toFixed(1)}%`;
     }
 
-    try {
-        const post = await getPost(id, { signal: controller.signal });
-        document.title = `${post.title} — Inkwell`;
-
+    function renderMeta(post) {
         const stats = getReadingStats(post.content);
         const dateLabel = formatOptionalDate(post.createdAt || post.updatedAt);
 
-        const editLink = el(
-            "a",
-            {
-                className: "btn btn--ghost btn--sm",
-                attrs: { href: `#/posts/${post.id}/edit` }
-            },
-            createSvg("0 0 24 24", [
-                { tag: "path", d: "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" }
-            ]),
-            el("span", { text: "Edit" })
-        );
-
-        const deleteBtn = el(
-            "button",
-            {
-                className: "btn btn--danger btn--sm",
-                attrs: { type: "button" },
-                on: {
-                    click: async () => {
-                        await openConfirmModal({
-                            title: "Delete this post?",
-                            message: `"${post.title}" will be permanently deleted and cannot be recovered.`,
-                            confirmLabel: "Delete post",
-                            pendingLabel: "Deleting…",
-                            destructive: true,
-                            onConfirm: async () => {
-                                try {
-                                    await deletePost(post.id);
-                                    showToast("Post deleted", { variant: "success" });
-                                    navigate("#/");
-                                } catch (err) {
-                                    showToast(err?.message || "Could not delete post", { variant: "error" });
-                                    throw err;
-                                }
-                            }
-                        });
-                    }
-                }
-            },
-            createSvg("0 0 24 24", [
-                { tag: "path", d: "M3 6h18" },
-                { tag: "path", d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" },
-                { tag: "path", d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" }
-            ]),
-            el("span", { text: "Delete" })
-        );
-
-        navBar.appendChild(el("div", { className: "article-actions" }, editLink, deleteBtn));
-
         const metaChildren = [];
+        const statusBadge = buildStatusBadge(post.status);
+        if (statusBadge) {
+            metaChildren.push(statusBadge);
+        }
+
         if (dateLabel) {
             metaChildren.push(el("span", { text: dateLabel }));
             metaChildren.push(el("span", { text: "·" }));
+        } else if (post.authorId != null) {
+            metaChildren.push(el("span", { text: isOwner(post) ? "By you" : `Author #${post.authorId}` }));
+            metaChildren.push(el("span", { text: "·" }));
         } else {
-            metaChildren.push(el("span", { text: `Entry #${post.id}` }));
+            metaChildren.push(el("span", { text: `#${post.id}` }));
             metaChildren.push(el("span", { text: "·" }));
         }
+
         metaChildren.push(el("span", { text: `${stats.minutes} min read` }));
         metaChildren.push(el("span", { text: "·" }));
         metaChildren.push(el("span", { text: `${stats.words} words` }));
+        return el("div", { className: "article-header__meta" }, ...metaChildren);
+    }
+
+    try {
+        let post = await getPost(id, { signal: controller.signal });
+        document.title = `${post.title} | Inkwell`;
+
+        let metaEl = renderMeta(post);
+
+        function refreshHeaderAndActions() {
+            const nextMeta = renderMeta(post);
+            metaEl.replaceWith(nextMeta);
+            metaEl = nextMeta;
+            renderActionsFor(post);
+        }
+
+        function renderActionsFor(current) {
+            clear(actionsSlot);
+            if (!isOwner(current)) return;
+
+            const isPublished = current.status === "PUBLISHED";
+            const statusBtn = el(
+                "button",
+                {
+                    className: isPublished ? "btn btn--ghost btn--sm" : "btn btn--primary btn--sm",
+                    attrs: { type: "button" },
+                    text: isPublished ? "Unpublish" : "Publish",
+                    on: {
+                        click: async () => {
+                            statusBtn.disabled = true;
+                            statusBtn.textContent = isPublished ? "Unpublishing..." : "Publishing...";
+                            try {
+                                const updated = isPublished
+                                    ? await unpublishPost(current.id)
+                                    : await publishPost(current.id);
+                                post = updated;
+                                showToast(
+                                    isPublished ? "Moved to drafts" : "Post published",
+                                    { variant: "success" }
+                                );
+                                refreshHeaderAndActions();
+                            } catch (err) {
+                                showToast(
+                                    err?.message || (isPublished ? "Could not unpublish post" : "Could not publish post"),
+                                    { variant: "error" }
+                                );
+                                statusBtn.disabled = false;
+                                statusBtn.textContent = isPublished ? "Unpublish" : "Publish";
+                            }
+                        }
+                    }
+                }
+            );
+
+            const editLink = el(
+                "a",
+                {
+                    className: "btn btn--ghost btn--sm",
+                    attrs: { href: `#/posts/${current.id}/edit` }
+                },
+                createSvg("0 0 24 24", [
+                    { tag: "path", d: "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" }
+                ]),
+                el("span", { text: "Edit" })
+            );
+
+            const deleteBtn = el(
+                "button",
+                {
+                    className: "btn btn--danger btn--sm",
+                    attrs: { type: "button" },
+                    on: {
+                        click: async () => {
+                            await openConfirmModal({
+                                title: "Delete this post?",
+                                message: `"${current.title}" will be permanently deleted and cannot be recovered.`,
+                                confirmLabel: "Delete post",
+                                pendingLabel: "Deleting...",
+                                destructive: true,
+                                onConfirm: async () => {
+                                    try {
+                                        await deletePost(current.id);
+                                        showToast("Post deleted", { variant: "success" });
+                                        navigate("#/");
+                                    } catch (err) {
+                                        showToast(err?.message || "Could not delete post", { variant: "error" });
+                                        throw err;
+                                    }
+                                }
+                            });
+                        }
+                    }
+                },
+                createSvg("0 0 24 24", [
+                    { tag: "path", d: "M3 6h18" },
+                    { tag: "path", d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" },
+                    { tag: "path", d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" }
+                ]),
+                el("span", { text: "Delete" })
+            );
+
+            actionsSlot.append(statusBtn, editLink, deleteBtn);
+        }
+
+        renderActionsFor(post);
 
         const proseContainer = el("div", { className: "prose" });
         proseContainer.innerHTML = renderMarkdown(post.content, {
@@ -133,26 +210,31 @@ export async function renderPostView(mainContainer, [id]) {
         });
         attachCodeCopyHandlers(proseContainer);
 
-        const article = el(
-            "article",
-            {},
-            el(
-                "header",
-                { className: "article-header" },
-                el("div", { className: "article-header__meta" }, ...metaChildren),
-                el("h1", { className: "article-header__title", text: post.title })
-            ),
-            proseContainer
+        const headerEl = el(
+            "header",
+            { className: "article-header" },
+            metaEl,
+            el("h1", { className: "article-header__title", text: post.title })
         );
+
+        const article = el("article", {}, headerEl, proseContainer);
 
         clear(contentRegion);
         contentRegion.appendChild(article);
+
+        unsubscribeAuth = onAuthChange(() => {
+            if (!isOwner(post) && post.status === "DRAFT") {
+                navigate("#/");
+                return;
+            }
+            refreshHeaderAndActions();
+        });
 
         window.addEventListener("scroll", updateProgress, { passive: true });
         requestAnimationFrame(updateProgress);
     } catch (err) {
         if (err?.name === "AbortError") return;
-        document.title = "Post not found — Inkwell";
+        document.title = "Post not found | Inkwell";
         clear(contentRegion);
 
         const isNotFound = err?.status === 404 || err?.status === 400;
@@ -167,13 +249,13 @@ export async function renderPostView(mainContainer, [id]) {
                 el("p", {
                     className: "empty-state__body",
                     text: isNotFound
-                        ? "This entry may have been deleted or the URL identifier is invalid."
+                        ? "This post may have been deleted or the ID is invalid."
                         : err?.message || "Something went wrong while fetching this post."
                 }),
                 el("a", {
                     className: "btn btn--primary",
                     attrs: { href: "#/" },
-                    text: "Back to journal"
+                    text: "Back to posts"
                 })
             )
         );
@@ -181,6 +263,7 @@ export async function renderPostView(mainContainer, [id]) {
 
     return () => {
         controller.abort();
+        unsubscribeAuth?.();
         window.removeEventListener("scroll", updateProgress);
         if (progressEl) {
             progressEl.classList.remove("is-active");

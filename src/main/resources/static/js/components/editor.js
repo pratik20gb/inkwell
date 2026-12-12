@@ -11,13 +11,16 @@ const TITLE_MAX = 200;
 export function mountPostEditor(
     container,
     {
-        modeLabel = "New entry",
+        modeLabel = "New post",
         initialTitle = "",
         initialContent = "",
-        submitLabel = "Publish post",
-        submittingLabel = "Publishing…",
+        submitLabel = "Publish",
+        submittingLabel = "Publishing...",
+        secondarySubmitLabel = null,
+        secondarySubmittingLabel = "Saving...",
         cancelHref = "#/",
         onSubmit,
+        onSecondarySubmit,
         setBeforeLeave
     }
 ) {
@@ -41,7 +44,7 @@ export function mountPostEditor(
         attrs: {
             id: "post-title-input",
             rows: "1",
-            placeholder: "An unhurried title…",
+            placeholder: "Post title",
             "aria-describedby": "title-error",
             maxlength: String(TITLE_MAX + 50)
         }
@@ -53,7 +56,7 @@ export function mountPostEditor(
         attrs: {
             id: "post-content-input",
             rows: "13",
-            placeholder: "Write in Markdown or plain prose…\n\n# A section heading\nUse **bold**, *italic*, `inline code`, or > blockquotes.",
+            placeholder: "Write your post here (Markdown supported)...",
             "aria-describedby": "content-error"
         }
     });
@@ -75,6 +78,14 @@ export function mountPostEditor(
         attrs: { type: "button", role: "tab", "aria-selected": "false" },
         text: "Preview"
     });
+
+    const secondaryBtn = secondarySubmitLabel
+        ? el("button", {
+            className: "btn btn--ghost",
+            attrs: { type: "button" },
+            text: secondarySubmitLabel
+        })
+        : null;
 
     const submitBtn = el("button", {
         className: "btn btn--primary",
@@ -100,7 +111,7 @@ export function mountPostEditor(
             el("span", { text: "*italic*" }),
             el("span", { text: "`code`" }),
             el("span", { text: "> quote" }),
-            el("span", { text: "[link](https://…)" })
+            el("span", { text: "[link](url)" })
         )
     );
 
@@ -200,16 +211,17 @@ export function mountPostEditor(
         }
     });
 
-    async function handleSubmit() {
+    async function handleSubmit(handler = onSubmit, activeBtn = submitBtn, busyLabel = submittingLabel, idleLabel = submitLabel) {
         if (submitting) return;
         clearErrors();
 
         submitting = true;
         submitBtn.disabled = true;
-        submitBtn.textContent = submittingLabel;
+        if (secondaryBtn) secondaryBtn.disabled = true;
+        activeBtn.textContent = busyLabel;
 
         try {
-            await onSubmit({
+            await handler({
                 title: titleInput.value,
                 content: contentInput.value
             });
@@ -236,8 +248,15 @@ export function mountPostEditor(
         } finally {
             submitting = false;
             submitBtn.disabled = false;
-            submitBtn.textContent = submitLabel;
+            if (secondaryBtn) secondaryBtn.disabled = false;
+            activeBtn.textContent = idleLabel;
         }
+    }
+
+    if (secondaryBtn && typeof onSecondarySubmit === "function") {
+        secondaryBtn.addEventListener("click", () => {
+            handleSubmit(onSecondarySubmit, secondaryBtn, secondarySubmittingLabel, secondarySubmitLabel);
+        });
     }
 
     form.addEventListener("submit", (event) => {
@@ -316,7 +335,7 @@ export function mountPostEditor(
             "div",
             { className: "studio-footer" },
             el("span", { className: "studio-footer__hint", text: "Ctrl / Cmd + Enter to save" }),
-            el("div", { className: "studio-footer__actions" }, cancelLink, submitBtn)
+            el("div", { className: "studio-footer__actions" }, cancelLink, secondaryBtn, submitBtn)
         )
     );
 

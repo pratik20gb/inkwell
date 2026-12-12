@@ -24,12 +24,18 @@ public class PostController {
 
     @GetMapping
     public List<Post> getAllPosts() {
-        return service.getAllPosts();
+        return service.getPublishedPosts();
+    }
+    @GetMapping("/mine")
+    public List<Post> getMyPosts(@AuthenticationPrincipal AuthUser user) {
+        return service.getMyPosts(user);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Post> getPostById(@PathVariable Long id) {
-        Post post = service.getPostById(id);
+    public ResponseEntity<Post> getPostById(@PathVariable Long id ,
+                                            @AuthenticationPrincipal AuthUser user
+    ) {
+        Post post = service.getPostById(id,user);
         if (post == null) {
             return ResponseEntity.notFound().build();
         }
@@ -62,5 +68,21 @@ public class PostController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.noContent().build();
+    }
+    @PostMapping("/{id}/publish")
+    public ResponseEntity<Post> publish(@PathVariable Long id, @AuthenticationPrincipal AuthUser user) {
+        return respond(service.publish(id, user));
+    }
+
+    @PostMapping("/{id}/unpublish")
+    public ResponseEntity<Post> unpublish(@PathVariable Long id, @AuthenticationPrincipal AuthUser user) {
+        return respond(service.unpublish(id, user));
+    }
+
+    private ResponseEntity<Post> respond(Post post) {
+        if (post == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(post);
     }
 }

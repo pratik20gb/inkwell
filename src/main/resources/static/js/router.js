@@ -17,7 +17,8 @@ export function navigate(hashPath) {
 
 export function getCurrentPath() {
     const raw = window.location.hash.replace(/^#/, "");
-    return raw || "/";
+    const withoutQuery = raw.split("?")[0];
+    return withoutQuery || "/";
 }
 
 export function createRouter(routes, onNotFound) {

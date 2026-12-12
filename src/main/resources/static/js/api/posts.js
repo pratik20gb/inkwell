@@ -5,6 +5,8 @@ import { request } from "./client.js";
  * @property {number} id
  * @property {string} title
  * @property {string} content
+ * @property {number} [authorId]
+ * @property {"DRAFT"|"PUBLISHED"} [status]
  * @property {string} [createdAt]
  * @property {string} [updatedAt]
  */
@@ -17,6 +19,10 @@ import { request } from "./client.js";
 
 export function listPosts(options = {}) {
     return request("/api/posts", options);
+}
+
+export function listMyPosts(options = {}) {
+    return request("/api/posts/mine", options);
 }
 
 export function getPost(id, options = {}) {
@@ -40,5 +46,17 @@ export function updatePost(id, postRequest) {
 export function deletePost(id) {
     return request(`/api/posts/${encodeURIComponent(String(id))}`, {
         method: "DELETE"
+    });
+}
+
+export function publishPost(id) {
+    return request(`/api/posts/${encodeURIComponent(String(id))}/publish`, {
+        method: "POST"
+    });
+}
+
+export function unpublishPost(id) {
+    return request(`/api/posts/${encodeURIComponent(String(id))}/unpublish`, {
+        method: "POST"
     });
 }
